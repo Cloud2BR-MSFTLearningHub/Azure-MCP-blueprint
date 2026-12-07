@@ -10,6 +10,12 @@ did not establish an MCP connection.
 > [Foundry Agent Service migration guide](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/migrate).
 > Tool availability differs between the classic and current services.
 
+> **Sample security limitation:** Terraform enables external Container App
+> ingress and does not configure `MCP_API_KEY`. The server's optional key
+> protects `POST /mcp` but not the legacy tool-execution endpoint. Secure all
+> routes and implement authorization before using real data or exposing the
+> sample to untrusted networks; the sample does not itself implement OAuth.
+
 ## Architecture Pattern
 
 ```text

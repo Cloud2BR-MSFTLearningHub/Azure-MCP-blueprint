@@ -2,6 +2,13 @@
 
 > This approach focuses on `setting up the required infrastructure via Terraform`. It allows for source control of not only the solution code, connections, and setups `but also the infrastructure itself`.
 
+> **Demo limitations:** The Container App has external ingress; Terraform does
+> not configure an MCP API key, and the server's optional key does not protect
+> its legacy tool-execution endpoint. Secure all routes and implement and test
+> authorization before using real data. The Functions sample contains metadata
+> routes, not an MCP server. Terraform state can contain secrets: use a secured
+> remote backend, restrict access, and avoid committing state.
+
 <details markdown="1">
 <summary><strong>Table of contents</strong></summary>
 
@@ -24,10 +31,13 @@
 ## Prerequisites
 
 - An `Azure subscription is required`. All other resources, including instructions for creating a Resource Group, are provided in this workshop.
-- `Contributor role assigned or any custom role that allows`: access to manage all resources, and the ability to deploy resources within subscription.
+- Permissions to manage the required resources and create the role assignments
+  in this configuration. Contributor alone cannot create role assignments.
 - Please ensure that:
   - [Terraform is installed on your local machine](https://developer.hashicorp.com/terraform/tutorials/azure-get-started/install-cli#install-terraform).
   - [Install the Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) to work with both Terraform and Azure commands.
+  - Windows PowerShell for the Container Apps build/refresh provisioners when
+    automated deployment and the container registry are enabled.
 
 ## Overview
 

@@ -30,9 +30,16 @@
 > You can think of MCP as:
 >
 > - **A universal API contract for AI agents.**
-> - **A permissions framework** (AI can only do what's declared).
+> - **A tool discovery and invocation protocol**, not an authorization framework.
 > - **A deployment‑agnostic service** (you choose where/how to host it).
-> - **An industry-ready demo** with 100K sample records and pre-configured queries
+> - **An industry demo** with synthetic-data generation and pre-configured queries
+
+> **Demo security:** The Container App configuration uses external ingress and
+> does not configure `MCP_API_KEY`. Even when set, that key protects only
+> `POST /mcp`; the legacy `POST /mcp/execute` route does not enforce it.
+> Secure all routes, implement and test authorization, and use synthetic data
+> before connecting this sample to real workloads. See
+> [deployment limitations](https://cloud2br-msftlearninghub.github.io/Azure-MCP-blueprint/deployment-and-configuration/).
 
 > **Warning:**
 > The deployment process typically takes 15-20 minutes.
@@ -90,7 +97,7 @@ It defines:
 <details markdown="1">
 <summary><b> Transport Layer </b> (Click to expand)</summary>
 
-- MCP itself is **transport‑agnostic**, it can run over **stdio, WebSockets, or HTTP**.
+- MCP supports standard transports including **stdio** and **Streamable HTTP**; other transports require compatible client and server implementations.
 - In practice, for Copilot Studio and Azure AI Foundry, you’ll usually expose it as an **HTTP(S) endpoint** so it’s accessible in the cloud.
 - That's why you see multiple hosting options:
   - **Local dev** → run on your laptop, expose via a dev tunnel.
@@ -160,9 +167,9 @@ curl -s "$(terraform output -raw mcp_endpoint)/mcp" -H "Content-Type: applicatio
 
 Each template includes:
 
-- **100,000 realistic sample records**
+- **Synthetic sample data configuration** (generation and upload are separate steps)
 - **10 pre-configured example queries**
-- **Industry-specific MCP tools**
+- **Example MCP tool queries**
 - **Tailored Cosmos DB schema**
 - **Optimized AI Search index**
 
@@ -500,11 +507,9 @@ Build AI-powered applications with direct MCP SDK integration.
 
 **Features**:
 
-- Python/Node.js SDK examples
-- REST API integration
-- Flask/FastAPI templates
-- Authentication patterns
-- Error handling & retries
+- Streamable HTTP client sample
+- Authentication and authorization considerations
+- Error handling guidance
 
 </details>
 
@@ -550,7 +555,8 @@ Low-code/no-code AI chatbots with enterprise data access.
 
 ## Pre-Built AI Agent Samples
 
-Production-ready multi-agent implementations with model routing:
+Reference samples illustrating agent and routing patterns; validate and harden
+them for your scenario before production use:
 
 | Sample | Industry | Agents | Complexity |
 |--------|----------|---------|------------|

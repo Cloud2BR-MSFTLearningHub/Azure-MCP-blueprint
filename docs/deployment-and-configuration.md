@@ -2,6 +2,13 @@
 
 > This blueprint supports running the MCP server in multiple ways.
 
+!!! warning "Not a production security boundary"
+    The Container App uses external ingress, and Terraform does not set
+    `MCP_API_KEY`. The optional key is checked only on `POST /mcp`; legacy
+    `POST /mcp/execute` can execute tools without it. Independently secure
+    every route, enforce user and data authorization, and test the deployment
+    before connecting sensitive data. This sample does not implement OAuth.
+
 <details markdown="1">
 <summary><strong>Table of contents</strong></summary>
 
@@ -99,7 +106,9 @@
 <details markdown="1">
 <summary><strong>Option A (recommended): Terraform + Azure Container Apps (zero-touch)</strong></summary>
 
-> This is the only path in this repo that is currently **end-to-end automated** via Terraform.
+> Terraform can build the container image and configure the Container App when
+> automated deployment and the container registry are enabled. This does not
+> establish that the overall integration is production-ready.
 
 1. Configure [terraform-infrastructure/terraform.tfvars](https://github.com/Cloud2BR-MSFTLearningHub/Azure-MCP-blueprint/blob/main/terraform-infrastructure/terraform.tfvars)
    - `selected_industry`
@@ -108,11 +117,15 @@
    - `az login`
    - `cd terraform-infrastructure`
    - `terraform init`
-   - `terraform apply -auto-approve`
+   - `terraform plan`
+   - `terraform apply`
 
 !!! note
   - The container image is built in Azure using **ACR Tasks** (`az acr build`).
   - The Container App is configured with Key Vault-backed secrets.
+  - The build and refresh `local-exec` provisioners use Windows PowerShell.
+    If the registry is disabled, Terraform selects a hello-world image rather
+    than this MCP server.
 
 </details>
 
@@ -120,6 +133,10 @@
 <summary><strong>Option B: Terraform provisions infra, then deploy code separately (Functions)</strong></summary>
 
 > Terraform can provision the Function App + Key Vault + dependent services, but code deployment is best done via CI/CD (or your preferred release process).
+
+> The checked-in `src/api/function_app.py` exposes industry metadata routes,
+> not the MCP server's `/mcp` endpoint. Publishing that Function App does not
+> deploy the MCP server; an appropriate Functions implementation is needed.
 
 - Set `mcp_deployment_type = "function"` in `terraform.tfvars`.
 - Deploy code using one of:
@@ -162,4 +179,6 @@
 
 - **Hard-coded Cosmos/Search names** → Terraform + server now read these from the selected industry template and env vars.
 - **Key vs Managed Identity mismatch** → server supports both, based on presence of key env vars.
-- **"Supports Functions/App Service" but breaks at apply time** → Terraform automation is scoped to Container Apps; other options are provision-only unless you add a deployment pipeline.
+- **Functions/App Service require additional work** → Terraform provisions
+  infrastructure only for those options; validate the application packaging
+  and deployment separately. The included Functions code is not an MCP server.
