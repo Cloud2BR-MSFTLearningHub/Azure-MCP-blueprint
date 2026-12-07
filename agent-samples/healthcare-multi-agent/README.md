@@ -396,17 +396,15 @@ az containerapp create \
 </details>
 
 <details>
-<summary><strong>Azure AI Foundry</strong></summary>
+<summary><strong>Microsoft Foundry</strong></summary>
 
-```python
-# Deploy as Foundry agent
-ai_client.agents.create_agent(
-    model="gpt-4o",
-    name="Healthcare Multi-Agent Orchestrator",
-    instructions=orchestrator.get_system_prompt(),
-    tools=orchestrator.get_tool_definitions()
-)
-```
+The previous `create_agent` example used the classic agent API and did not
+demonstrate a complete MCP integration. Classic agents retire March 31, 2027.
+For current agent and MCP configuration, follow the
+[Foundry MCP integration guide](../../docs/integration-guides/azure-ai-foundry-integration.md)
+and [Microsoft's migration guide](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/migrate).
+Validate identities, approvals, privacy controls, and healthcare requirements
+before deploying with sensitive data.
 
 </details>
 
